@@ -16,25 +16,15 @@
 #include "task.h"
 
 /*
- *  External function prototypes
- */
-extern int linpack_main(void);
-extern int dhry_main(int t);
-extern void coremark_main(void);
-
-/*
  *  Main task function
  */
 void vTaskMain(void *pvParameters) {
     (void) pvParameters;
     dsp_msgbox_init(NULL);
     vTaskDelay(500);
-    dhry_main(10000000);
-    linpack_main();
-    coremark_main();
     uint32_t sdata = 0;
     while (1) {
-        printf("task led run on task\n");
+        printf("task running\n");
         sdata++;
         vTaskDelay(500);
     }

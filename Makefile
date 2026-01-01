@@ -1,4 +1,4 @@
-CROSS_COMPILE ?= ./tools/xtensa-hifi4-gcc/bin/xtensa-hifi4-elf-
+CROSS_COMPILE ?= /root/t113/xtensa-hifi4-gcc/bin/xtensa-hifi4-elf-
 
 AS	  := $(CROSS_COMPILE)gcc -x assembler-with-cpp
 CC	  := $(CROSS_COMPILE)gcc
@@ -29,9 +29,6 @@ IFLAGS += -I ./src
 IFLAGS += -I ./kernel/portable
 IFLAGS += -I ./include/freertos
 IFLAGS += -I ./include/freertos/private
-IFLAGS += -I ./benchmark
-IFLAGS += -I ./benchmark/coremark
-IFLAGS += -I ./benchmark/coremark/xtensa
 
 DFLAGS := -DXT_BOARD  -DXT_TIMER_INDEX=0 -DXT_USE_SWPRI -DSTANDALONE=1 
 DFLAGS += -DXTUTIL_NO_OVERRIDE 
@@ -53,16 +50,6 @@ LIBS =  -L ./lib/  -lxtutil  -lhandler-reset -lc -lgloss -lhal -lm -lgcc -lc
 
 APP_SRC := src/main
 APP_SRC += src/msgbox
-
-BENCHMARK_SRC := benchmark/linpack-pc
-BENCHMARK_SRC += benchmark/dhry_1
-BENCHMARK_SRC += benchmark/dhry_2
-BENCHMARK_SRC += benchmark/coremark/core_list_join
-BENCHMARK_SRC += benchmark/coremark/core_main
-BENCHMARK_SRC += benchmark/coremark/core_matrix
-BENCHMARK_SRC += benchmark/coremark/core_state
-BENCHMARK_SRC += benchmark/coremark/core_util
-BENCHMARK_SRC += benchmark/coremark/xtensa/core_portme
 
 STARTUP_SRC += arch/crt1
 STARTUP_SRC += arch/intlevel-set
@@ -90,7 +77,6 @@ KERNEL_SRC += kernel/portable/xtensa_vectors
 SRC := $(APP_SRC)
 SRC += $(STARTUP_SRC)
 SRC += $(KERNEL_SRC)
-SRC += $(BENCHMARK_SRC)
 
 LIB_PIECES = $(SRC)
 
@@ -111,9 +97,6 @@ builddir:
 	$(Q)$(MKDIR) $(BUILDDIR)/kernel/portable
 	$(Q)$(MKDIR) $(BUILDDIR)/kernel/MemMang
 	$(Q)$(MKDIR) $(BUILDDIR)/application
-	$(Q)$(MKDIR) $(BUILDDIR)/benchmark
-	$(Q)$(MKDIR) $(BUILDDIR)/benchmark/coremark
-	$(Q)$(MKDIR) $(BUILDDIR)/benchmark/coremark/xtensa
 	$(Q)$(MKDIR) $(BUILDDIR)/output
 
 $(APP): $(LIB_OBJS) 

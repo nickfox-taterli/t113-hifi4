@@ -8,6 +8,46 @@
 
 #include "platform.h"
 
+static void delay_cycles(volatile unsigned count) {
+    while (count--) {
+        __asm__ __volatile__("nop");
+    }
+}
+
+static void uart3_init(void) {
+    uint32_t val;
+    uint32_t base = SUNXI_UART3_BA;
+    uint32_t uart_clk = 24000000;
+    uint32_t baud = 115200;
+    uint32_t div = (uart_clk + 8 * baud) / (16 * baud);
+
+    /* Enable UART3 bus clock and deassert reset */
+    val = readl(CCU_UART_BGR_REG);
+    val |= CCU_UART3_GATE;
+    writel(CCU_UART_BGR_REG, val);
+
+    val = readl(CCU_UART_RST_REG);
+    val |= CCU_UART3_RST;
+    writel(CCU_UART_RST_REG, val);
+
+    /* Small delay after reset */
+    delay_cycles(1000);
+
+    /* Disable interrupts */
+    writel(base + UART_IER, 0x00);
+
+    /* Set DLAB to access divisor */
+    writel(base + UART_LCR, 0x80);
+    writel(base + UART_DLH, (div >> 8) & 0xff);
+    writel(base + UART_DLL, div & 0xff);
+
+    /* 8N1 */
+    writel(base + UART_LCR, 0x03);
+
+    /* Enable and reset FIFOs */
+    writel(base + UART_FCR, 0x07);
+}
+
 static void _cache_config(void) {
     /* 0x0~0x20000000-1 is non-cacheable */
     xthal_set_region_attribute((void *) 0x00000000, 0x20000000, XCHAL_CA_WRITEBACK,
@@ -103,6 +143,7 @@ static volatile struct intc_regs *(pintc_regs) = (volatile struct intc_regs *)
         SUNXI_R_INTC_PBASE;
 void board_init(void) {
     _cache_config();
+    uart3_init();
     pintc_regs->enable = 0x0;
     pintc_regs->mask = 0x0;
     pintc_regs->pending = 0xffffffff;
@@ -117,9 +158,9 @@ void board_init(void) {
 }
 
 int outbyte(char c) {
-    while ((readl(SUNXI_UART0_BA + UART_LSR) & (1 << 5)) == 0)
+    while ((readl(SUNXI_UART3_BA + UART_LSR) & (1 << 5)) == 0)
         ;
-    writel(SUNXI_UART0_BA + UART_THR, c);
+    writel(SUNXI_UART3_BA + UART_THR, c);
     return 0;
 }
 

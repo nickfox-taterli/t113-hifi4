@@ -14,34 +14,34 @@
 #include "FreeRTOS.h"
 #include "platform.h"
 #include "task.h"
+#include "platform/platform.h"
+
+#define LOG_TAG "main"
+#include "log.h"
 
 /*
  *  Main task function
  */
 void vTaskMain(void *pvParameters) {
     (void) pvParameters;
-    dsp_msgbox_init(NULL);
-    vTaskDelay(500);
-    uint32_t sdata = 0;
-    while (1) {
-        printf("task running\n");
-        sdata++;
-        vTaskDelay(500);
-    }
-}
+    struct openamp_platform openamp_ctx;
 
-/*
- *  Function to print banner
- */
-void print_banner(void) {
-    printf("\n\n");
-    printf("   ____            ___  __________  ____  __ __________________\n");
-    printf("  / __/______ ___ / _ \\/_  __/ __ \\/ __/ / // /  _/ __/  _/ / /\n");
-    printf(" / _// __/ -_) -_) , _/ / / / /_/ /\\ \\  / _  // // _/_/ //_  _/\n");
-    printf("/_/ /_/  \\__/\\__/_/|_| /_/  \\____/___/ /_//_/___/_/ /___/ /_/  \n");
-    printf("==========================================================================\n");
-    printf(" FreeRTOS for HIFI4 DSP v0.1.1, Build on xtensa-hifi4-elf-gcc             \n");
-    printf("==========================================================================\n");
+    LOGI("OpenAMP init...");
+    if (platform_rproc_init(&openamp_ctx) != 0) {
+        LOGE("OpenAMP init failed");
+        goto err;
+    }
+    LOGI("OpenAMP ready, rpmsg echo endpoint: %s", "hifi4-echo");
+
+    while (1) {
+        platform_poll(&openamp_ctx);
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+
+err:
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
 }
 
 /*
@@ -50,12 +50,8 @@ void print_banner(void) {
 int main(void) {
     xTaskHandle xHandleTaskMain;
 
-    print_banner();
-
     xTaskCreate(vTaskMain, "Task Main", 4096, NULL, 1, &xHandleTaskMain);
-    printf("vTaskStartScheduler\n");
     vTaskStartScheduler();
 
-    printf("vTaskStartScheduler FAILED!\n");
     return 1;
 }

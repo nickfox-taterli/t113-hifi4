@@ -286,6 +286,17 @@ SECTIONS
   .data : ALIGN(4)
   {
     _data_start = ABSOLUTE(.);
+    . = ALIGN (4);
+  } >ddr1_0_seg :ddr1_0_phdr
+
+  .resource_table : ALIGN(4)
+  {
+    KEEP(*(.resource_table))
+    . = ALIGN (4);
+  } >ddr1_0_seg :ddr1_0_phdr
+
+  .data.contd : ALIGN(4)
+  {
     *(.data)
     *(SORT(.data.sort.*))
     KEEP (*(SORT(.data.keepsort.*) .data.keep.*))
